@@ -1,13 +1,6 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Pacifico } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-
-const pacifico = Pacifico({
-  weight: '400',
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-pacifico',
-})
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -20,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "LMV Liverpool Valeting",
-  description: "LMV Liverpool Valeting offers professional mobile car valeting and detailing services across Liverpool. Quality service, attention to detail, and a showroom finish-delivered to your door.",
+  title: "LMV Liverpool Mobile Valeting | Premium Car Detailing",
+  description: "Premium mobile car valeting and detailing across Liverpool. Exterior washes, interior details, full valets, and paint correction delivered to your door.",
   icons: {
      icon: [
       { url: '/favicon/favicon.ico' },
@@ -46,7 +39,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning={true}>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${pacifico.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         {children}
       </body>
