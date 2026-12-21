@@ -168,6 +168,8 @@
   }
 
   .section-shell {
+    /* Keeps the section title clear of the fixed header on small screens. */
+    scroll-margin-top: 2.5rem;
     padding-block: clamp(5rem, 9vw, 8rem);
   }
 

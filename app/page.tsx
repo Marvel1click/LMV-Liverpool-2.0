@@ -369,7 +369,7 @@ export default function Home() {
               <Link href="tel:07956494838" className="hidden text-sm font-semibold text-white/72 transition-colors hover:text-white xl:inline">
                 07956 494 838
               </Link>
-              <button type="button" onClick={handleBookingClick} className="btn-primary group">
+              <button type="button" onClick={handleBookingClick} className="btn-primary group min-h-11 px-5">
                 <i className="ri-phone-line text-lg" aria-hidden="true" />
                 Book Now
               </button>
@@ -413,7 +413,7 @@ export default function Home() {
             </div>
             <div className="mt-auto space-y-4 border-t border-white/10 pt-6">
               <p className="text-sm leading-6 text-white/62">Mobile valeting across Liverpool and surrounding areas.</p>
-              <button type="button" onClick={handleBookingClick} className="btn-primary w-full">
+              <button type="button" onClick={handleBookingClick} className="btn-primary min-h-12 w-full">
                 <i className="ri-phone-line text-lg" aria-hidden="true" />
                 Call 07956 494 838
               </button>
@@ -437,7 +437,7 @@ export default function Home() {
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_78%_18%,rgba(214,173,63,0.18),transparent_34%),linear-gradient(180deg,rgba(5,5,5,0.10)_0%,#050505_94%)]" />
         </div>
 
-        <div className={`${containerClass} relative z-10 flex min-h-[660px] flex-col justify-between lg:min-h-[610px] xl:min-h-[670px]`}>
+        <div className={`${containerClass} relative z-10 flex min-h-[660px] flex-col justify-between gap-10 lg:min-h-[610px] xl:min-h-[670px]`}>
           <div className="max-w-4xl pt-8 sm:pt-10 lg:pt-8 xl:pt-14">
             <div className="reveal-up">
               <p className="eyebrow">Premium mobile valeting & detailing</p>
@@ -604,7 +604,7 @@ export default function Home() {
 
           <div className="mt-12 grid gap-6 lg:grid-cols-[1.24fr_0.76fr]">
             <div className="premium-card overflow-hidden p-0">
-              <div className="relative min-h-[360px] overflow-hidden sm:min-h-[430px]">
+              <div className="relative h-full min-h-[360px] overflow-hidden sm:min-h-[430px]">
                 <Image
                   key={activeGalleryStory.title}
                   src={activeGalleryStory.image}
