@@ -59,6 +59,14 @@ describe('buildMailtoHref', () => {
   });
 });
 
+describe('the length cap', () => {
+  it('does not cut an emoji in half, which would make encoding throw', () => {
+    const request = { ...base, message: `${'a'.repeat(999)}\u{1F697}` };
+    expect(() => buildMailtoHref(request)).not.toThrow();
+    expect(() => buildSmsHref(request)).not.toThrow();
+  });
+});
+
 describe('buildSmsHref', () => {
   it('targets the mobile number with a body that works on iOS and Android', () => {
     const href = buildSmsHref(base);

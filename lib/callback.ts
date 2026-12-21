@@ -34,7 +34,9 @@ function multiLine(value: string | undefined): string {
     // eslint-disable-next-line no-control-regex
     .replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, '')
     .trim()
-    .slice(0, MAX_MESSAGE_LENGTH);
+    .slice(0, MAX_MESSAGE_LENGTH)
+    // The cut can leave half of a surrogate pair, which encodeURIComponent rejects.
+    .replace(/[\ud800-\udbff]$/, '');
 }
 
 export function buildCallbackMessage(request: CallbackRequest): { subject: string; body: string } {
