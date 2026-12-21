@@ -1,30 +1,34 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# LMV Liverpool Mobile Valeting
 
-## Getting Started
+One-page website for a mobile car valeting business in Liverpool: services and starting prices, photos of work and contact details. Built with Next.js, TypeScript and Tailwind CSS as a static export.
 
-First, run the development server:
+Live site: https://lmvliverpool.onrender.com
+
+## Run it
+
+Needs Node.js 22.12 or newer.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
+npm run build      # static site written to out/
+npm run lint
+npm run typecheck
+npm test
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`out/` is build output and is not committed. The host must run `npm run build` and publish `./out`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## What is real and what is not
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- The business, phone number, email address, prices and photos come from the existing site. The owner of the business is responsible for keeping them accurate.
+- The contact form has no backend and sends nothing. It opens the visitor's own email or messaging app with the message written, and the visitor presses send.
+- The gallery titles, locations and descriptions have not been confirmed against specific jobs.
+- There are no customer reviews on the site. Add them only if they are genuine.
 
-## Learn More
+## Where things are
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `app/page.tsx`: the page content
+- `app/layout.tsx`: metadata and structured data
+- `lib/callback.ts`: builds the email and text message
+- `lib/site.ts`: site address, name, Instagram link and structured data
