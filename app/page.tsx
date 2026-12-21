@@ -35,13 +35,14 @@ type GalleryStory = {
   alt: string;
 };
 
+const INSTAGRAM_URL = 'https://www.instagram.com/liverpoolmobilevaleting';
+
 const containerClass = 'mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8 xl:px-10';
 
 const navItems = [
   { label: 'Services', href: '#services' },
   { label: 'Work', href: '#gallery' },
   { label: 'About', href: '#about' },
-  { label: 'Reviews', href: '#reviews' },
   { label: 'Contact', href: '#contact' },
 ];
 
@@ -175,24 +176,6 @@ const reasons = [
     icon: 'ri-customer-service-2-line',
     title: 'Direct, practical advice',
     copy: 'You get clear recommendations based on your vehicle, budget, and how it is used.',
-  },
-];
-
-const testimonials = [
-  {
-    name: 'Sarah Johnson',
-    location: 'Liverpool City Centre',
-    text: 'Absolutely brilliant service. My car looked brand new and the attention to detail was clear everywhere.',
-  },
-  {
-    name: 'Mike Thompson',
-    location: 'Woolton',
-    text: 'Professional, reliable, and great value. Booking was simple and the finish was better than expected.',
-  },
-  {
-    name: 'Emma Davis',
-    location: 'Southport',
-    text: 'Outstanding work on my BMW. The paint correction made a huge difference to the overall gloss.',
   },
 ];
 
@@ -662,36 +645,18 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="reviews" className="section-shell border-y border-white/10 bg-[#090909]">
-        <div className={containerClass}>
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow">Customer proof</p>
-              <h2 className="mt-4 text-balance text-4xl font-black leading-tight text-white md:text-5xl">
-                Trusted by drivers across Merseyside.
-              </h2>
-            </div>
-            <p className="max-w-xl text-base leading-7 text-white/62">
-              Clear communication, careful work, and a finish customers are comfortable recommending.
-            </p>
+      <section aria-labelledby="instagram-heading" className="border-y border-white/10 bg-[#090909] py-14">
+        <div className={`${containerClass} flex flex-col items-start gap-6 md:flex-row md:items-center md:justify-between`}>
+          <div className="max-w-2xl">
+            <h2 id="instagram-heading" className="text-balance text-3xl font-black leading-tight text-white md:text-4xl">
+              See recent work on Instagram.
+            </h2>
+            <p className="mt-3 text-base leading-7 text-white/62">Photos of LMV’s valeting and detailing work.</p>
           </div>
-
-          <div className="mt-12 grid gap-5 md:grid-cols-3">
-            {testimonials.map((testimonial) => (
-              <figure key={testimonial.name} className="premium-card p-6">
-                <div className="flex gap-1 text-[#d6ad3f]" aria-label="5 star review">
-                  {Array.from({ length: 5 }).map((_, index) => (
-                    <i key={index} className="ri-star-fill" aria-hidden="true" />
-                  ))}
-                </div>
-                <blockquote className="mt-6 text-lg leading-8 text-white/76">"{testimonial.text}"</blockquote>
-                <figcaption className="mt-8 border-t border-white/10 pt-5">
-                  <span className="block font-bold text-white">{testimonial.name}</span>
-                  <span className="mt-1 block text-sm text-white/48">{testimonial.location}</span>
-                </figcaption>
-              </figure>
-            ))}
-          </div>
+          <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="btn-secondary min-h-14 px-6 text-base">
+            <i className="ri-instagram-line text-xl" aria-hidden="true" />
+            Visit Instagram<span className="sr-only"> (opens in a new tab)</span>
+          </a>
         </div>
       </section>
 
@@ -836,7 +801,7 @@ export default function Home() {
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <Link
-              href="https://www.instagram.com/liverpoolmobilevaleting?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw=="
+              href={INSTAGRAM_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex h-11 w-11 items-center justify-center rounded-md border border-white/12 text-white/70 transition hover:border-[#d6ad3f] hover:text-[#d6ad3f]"
