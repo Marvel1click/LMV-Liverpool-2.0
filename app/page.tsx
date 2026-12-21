@@ -2,7 +2,7 @@
 
 import type { FormEvent } from 'react';
 import type { StaticImageData } from 'next/image';
-import { useEffect, useState } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 
@@ -15,6 +15,7 @@ import Gallery3 from '../public/images/gallery3.jpg';
 import Gallery4 from '../public/images/gallery4.jpg';
 import Gallery5 from '../public/images/gallery5.jpg';
 import Gallery6 from '../public/images/gallery6.jpg';
+import { buildMailtoHref, buildSmsHref, CONTACT, type CallbackRequest } from '../lib/callback';
 
 type ServicePackage = {
   title: string;
@@ -200,7 +201,8 @@ export default function Home() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [activeStory, setActiveStory] = useState(0);
   const [selectedPackage, setSelectedPackage] = useState(servicePackages[2].title);
-  const [formSent, setFormSent] = useState(false);
+  const [openedWith, setOpenedWith] = useState<'email' | 'text' | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 24);
@@ -259,12 +261,42 @@ export default function Home() {
 
   const handlePackageSelect = (packageTitle: string) => {
     setSelectedPackage(packageTitle);
-    setFormSent(false);
+    setOpenedWith(null);
+  };
+
+  const readRequest = (): CallbackRequest | null => {
+    const form = formRef.current;
+    if (!form || !form.reportValidity()) {
+      return null;
+    }
+
+    const data = new FormData(form);
+    const service = servicePackages.find((item) => item.title === selectedPackage);
+
+    return {
+      name: String(data.get('name') ?? ''),
+      phone: String(data.get('phone') ?? ''),
+      email: String(data.get('email') ?? ''),
+      packageName: selectedPackage,
+      packagePrice: service?.price,
+      message: String(data.get('message') ?? ''),
+    };
+  };
+
+  // Nothing is sent from this page. This opens the visitor's own email or messaging app with the message written.
+  const openMessage = (channel: 'email' | 'text') => {
+    const request = readRequest();
+    if (!request) {
+      return;
+    }
+
+    setOpenedWith(channel);
+    window.location.href = channel === 'email' ? buildMailtoHref(request) : buildSmsHref(request);
   };
 
   const handleFormSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setFormSent(true);
+    openMessage('email');
   };
 
   return (
@@ -671,8 +703,7 @@ export default function Home() {
               Ready for a cleaner, sharper car?
             </h2>
             <p className="mt-6 text-base leading-7 text-white/62">
-              Call directly for the fastest booking, or send the vehicle details and LMV will come back with the right
-              recommendation.
+              Call directly for the fastest booking, or write up the vehicle details below and send them by email or text.
             </p>
 
             <div className="mt-8 space-y-4">
@@ -717,20 +748,29 @@ export default function Home() {
               </button>
             </div>
 
-            <form onSubmit={handleFormSubmit} className="grid gap-4">
+            <p className="mb-6 text-sm leading-6 text-white/70" id="callback-help">
+              This form does not send anything by itself. Fill it in, then choose to write an email or a text. It opens your
+              own email or messaging app with the message already written, and you press send there. Prefer to talk? Call{' '}
+              <a href="tel:07956494838" className="font-bold text-[#f3d675] underline underline-offset-4">
+                {CONTACT.phoneDisplay}
+              </a>
+              .
+            </p>
+
+            <form ref={formRef} onSubmit={handleFormSubmit} className="grid gap-4" aria-describedby="callback-help">
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="field-label">
                   <span>Your name</span>
-                  <input type="text" name="name" autoComplete="name" required className="field-input" placeholder="Jane Smith" />
+                  <input type="text" name="name" autoComplete="name" required maxLength={80} className="field-input" placeholder="Jane Smith" />
                 </label>
                 <label className="field-label">
                   <span>Phone number</span>
-                  <input type="tel" name="phone" autoComplete="tel" required className="field-input" placeholder="07956 494 838" />
+                  <input type="tel" name="phone" autoComplete="tel" required maxLength={30} className="field-input" placeholder="07700 900123" />
                 </label>
               </div>
               <label className="field-label">
-                <span>Email address</span>
-                <input type="email" name="email" autoComplete="email" className="field-input" placeholder="you@example.com" />
+                <span>Email address (optional)</span>
+                <input type="email" name="email" autoComplete="email" maxLength={120} className="field-input" placeholder="you@example.com" />
               </label>
               <label className="field-label">
                 <span>Package</span>
@@ -747,20 +787,34 @@ export default function Home() {
                 <textarea
                   name="message"
                   rows={5}
+                  maxLength={1000}
                   className="field-input resize-none"
                   placeholder="Tell us the vehicle, location, condition, and preferred day."
                   required
                 />
               </label>
-              <button type="submit" className="btn-primary min-h-14 w-full text-base">
-                <i className="ri-send-plane-line text-lg" aria-hidden="true" />
-                Request a call back
-              </button>
-              {formSent && (
-                <p className="rounded-md border border-[#d6ad3f]/45 bg-[#d6ad3f]/10 p-4 text-sm leading-6 text-[#f3d675]" role="status">
-                  Thanks. This demo form confirms the request locally. For a live booking, call LMV on 07956 494 838.
-                </p>
-              )}
+              <div className="grid gap-3 sm:grid-cols-2">
+                <button type="submit" className="btn-primary min-h-14 w-full text-base">
+                  <i className="ri-mail-send-line text-lg" aria-hidden="true" />
+                  Write the email
+                </button>
+                <button type="button" onClick={() => openMessage('text')} className="btn-secondary min-h-14 w-full text-base">
+                  <i className="ri-chat-1-line text-lg" aria-hidden="true" />
+                  Send as a text
+                </button>
+              </div>
+              <div role="status" aria-live="polite">
+                {openedWith && (
+                  <p className="rounded-md border border-[#d6ad3f]/45 bg-[#d6ad3f]/10 p-4 text-sm leading-6 text-[#f3d675]">
+                    {openedWith === 'email' ? 'Your email app should now be open' : 'Your messages app should now be open'} with
+                    the message written. Nothing has been sent yet: press send there. If nothing opened, call LMV on{' '}
+                    <a href="tel:07956494838" className="font-bold underline underline-offset-4">
+                      {CONTACT.phoneDisplay}
+                    </a>
+                    .
+                  </p>
+                )}
+              </div>
             </form>
           </div>
         </div>
