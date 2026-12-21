@@ -3,9 +3,9 @@ import { GeistSans } from "geist/font/sans";
 import { localBusinessJsonLd, SITE_NAME, SITE_URL } from "../lib/site";
 import "./globals.css";
 
-const title = "LMV Liverpool Mobile Valeting | Premium Car Detailing";
+const title = "Mobile car valeting and detailing in Liverpool | LMV";
 const description =
-  "Premium mobile car valeting and detailing across Liverpool. Exterior washes, interior details, full valets and paint correction delivered to your door.";
+  "Mobile car valeting across Liverpool, at your home or workplace. Exterior washes, interior details, full valets and paint correction. Call to book.";
 const shareImage = {
   url: "/og-image.jpg",
   width: 1080,

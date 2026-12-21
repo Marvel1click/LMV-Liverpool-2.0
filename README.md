@@ -19,11 +19,10 @@ npm test
 
 `out/` is build output and is not committed. The host must run `npm run build` and publish `./out`.
 
-## What is real and what is not
+## Content notes
 
 - The business, phone number, email address, prices and photos come from the existing site. The owner of the business is responsible for keeping them accurate.
 - The contact form has no backend and sends nothing. It opens the visitor's own email or messaging app with the message written, and the visitor presses send.
-- The gallery titles, locations and descriptions have not been confirmed against specific jobs.
 - There are no customer reviews on the site. Add them only if they are genuine.
 
 ## Where things are
