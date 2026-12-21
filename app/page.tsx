@@ -2,7 +2,7 @@
 
 import type { FormEvent } from 'react';
 import type { StaticImageData } from 'next/image';
-import { useRef, useState, useEffect } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 
@@ -179,13 +179,34 @@ const reasons = [
   },
 ];
 
+const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
+
+function subscribeToReducedMotion(onChange: () => void) {
+  const query = window.matchMedia(REDUCED_MOTION);
+  query.addEventListener('change', onChange);
+  return () => query.removeEventListener('change', onChange);
+}
+
+// The server assumes reduced motion, so nothing moves until the browser says it may.
+function usePrefersReducedMotion() {
+  return useSyncExternalStore(
+    subscribeToReducedMotion,
+    () => window.matchMedia(REDUCED_MOTION).matches,
+    () => true,
+  );
+}
+
 export default function Home() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [activeStory, setActiveStory] = useState(0);
   const [selectedPackage, setSelectedPackage] = useState(servicePackages[2].title);
   const [openedWith, setOpenedWith] = useState<'email' | 'text' | null>(null);
+  const [isSlideshowPlaying, setIsSlideshowPlaying] = useState(true);
+  const prefersReducedMotion = usePrefersReducedMotion();
   const formRef = useRef<HTMLFormElement>(null);
+  const menuToggleRef = useRef<HTMLButtonElement>(null);
+  const firstMenuLinkRef = useRef<HTMLAnchorElement>(null);
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 24);
@@ -208,23 +229,42 @@ export default function Home() {
       return;
     }
 
+    firstMenuLinkRef.current?.focus();
+
     const handleEscapeKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        setIsMobileMenuOpen(false);
+        menuToggleRef.current?.focus();
+      }
+    };
+
+    // The menu is hidden on wide screens, so close it rather than leave the page locked.
+    const desktop = window.matchMedia('(min-width: 1280px)');
+    const handleWidthChange = () => {
+      if (desktop.matches) {
         setIsMobileMenuOpen(false);
       }
     };
 
     document.addEventListener('keydown', handleEscapeKey);
-    return () => document.removeEventListener('keydown', handleEscapeKey);
+    desktop.addEventListener('change', handleWidthChange);
+    return () => {
+      document.removeEventListener('keydown', handleEscapeKey);
+      desktop.removeEventListener('change', handleWidthChange);
+    };
   }, [isMobileMenuOpen]);
 
   useEffect(() => {
+    if (!isSlideshowPlaying || prefersReducedMotion) {
+      return;
+    }
+
     const timer = window.setInterval(() => {
       setActiveStory((current) => (current + 1) % galleryStories.length);
     }, 6500);
 
     return () => window.clearInterval(timer);
-  }, []);
+  }, [isSlideshowPlaying, prefersReducedMotion]);
 
   const activeGalleryStory = galleryStories[activeStory];
 
@@ -233,8 +273,13 @@ export default function Home() {
   };
 
   const scrollToSection = (targetId: string) => {
-    document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     setIsMobileMenuOpen(false);
+    // Wait a frame so the page is no longer inert or scroll locked.
+    window.requestAnimationFrame(() => {
+      const target = document.getElementById(targetId);
+      target?.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
+      target?.focus({ preventScroll: true });
+    });
   };
 
   const handleSmoothScroll = (event: React.MouseEvent<HTMLAnchorElement>, targetId: string) => {
@@ -283,11 +328,18 @@ export default function Home() {
   };
 
   return (
-    <main className="min-h-screen overflow-hidden bg-[#050505] text-white selection:bg-[#d6ad3f]/30">
+    <div className="min-h-screen overflow-hidden bg-[#050505] text-white selection:bg-[#d6ad3f]/30">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-[#d6ad3f] focus:px-4 focus:py-3 focus:font-bold focus:text-black"
+      >
+        Skip to content
+      </a>
+
       <nav
         className={`fixed inset-x-0 top-0 z-50 border-b transition-all duration-300 ${
           isMobileMenuOpen
-            ? 'h-screen border-white/10 bg-[#050505] py-5'
+            ? 'h-[100dvh] border-white/10 bg-[#050505] py-5'
             : isScrolled
             ? 'border-white/10 bg-[#050505]/92 py-3 shadow-2xl shadow-black/30 backdrop-blur-xl'
             : 'border-white/10 bg-[#050505]/55 py-5 backdrop-blur-sm'
@@ -325,11 +377,13 @@ export default function Home() {
             </div>
 
             <button
+              ref={menuToggleRef}
               type="button"
               onClick={() => setIsMobileMenuOpen((open) => !open)}
               className="relative z-[70] inline-flex h-11 w-11 items-center justify-center rounded-md border border-white/15 bg-white/8 text-white transition hover:border-[#d6ad3f]/70 hover:text-[#d6ad3f] xl:hidden"
-              aria-label="Toggle menu"
+              aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={isMobileMenuOpen}
+              aria-controls="mobile-menu"
             >
               <i className={`${isMobileMenuOpen ? 'ri-close-line' : 'ri-menu-3-line'} text-2xl`} aria-hidden="true" />
             </button>
@@ -337,14 +391,14 @@ export default function Home() {
         </div>
 
         <div
+          id="mobile-menu"
           className={`xl:hidden ${
             isMobileMenuOpen ? 'pointer-events-auto visible opacity-100' : 'pointer-events-none invisible opacity-0'
-          } absolute inset-0 z-[60] bg-black pt-24 transition-opacity duration-300`}
-          aria-hidden={!isMobileMenuOpen}
+          } absolute inset-0 z-[60] overflow-y-auto bg-black pt-24 transition-opacity duration-300`}
         >
-          <div className="mx-auto flex h-full max-w-md flex-col px-6 pb-8">
+          <div className="mx-auto flex min-h-full max-w-md flex-col px-6 pb-8">
             <div className="space-y-2">
-              <Link href="/" onClick={() => setIsMobileMenuOpen(false)} className="mobile-link text-[#d6ad3f]">
+              <Link ref={firstMenuLinkRef} href="/" onClick={() => setIsMobileMenuOpen(false)} className="mobile-link text-[#d6ad3f]">
                 Home
               </Link>
               {navItems.map((item) => (
@@ -369,6 +423,7 @@ export default function Home() {
         </div>
       </nav>
 
+      <main id="main" tabIndex={-1} inert={isMobileMenuOpen} className="focus:outline-none">
       <section id="home" className="relative min-h-[760px] overflow-hidden border-b border-white/10 pt-[5.5rem] sm:pt-24 lg:min-h-[720px] lg:pt-24 xl:min-h-[780px]">
         <div className="absolute inset-0">
           <Image
@@ -448,7 +503,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="services" className="section-shell bg-[#050505]">
+      <section id="services" tabIndex={-1} className="section-shell bg-[#050505] focus:outline-none">
         <div className={containerClass}>
           <div className="section-heading">
             <div>
@@ -533,7 +588,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="gallery" className="section-shell border-y border-white/10 bg-[#090909]">
+      <section id="gallery" tabIndex={-1} className="section-shell border-y border-white/10 bg-[#090909] focus:outline-none">
         <div className={containerClass}>
           <div className="section-heading">
             <div>
@@ -560,6 +615,16 @@ export default function Home() {
                   className="object-cover transition-transform duration-700 hover:scale-[1.03]"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black via-black/18 to-transparent" />
+                {!prefersReducedMotion && (
+                  <button
+                    type="button"
+                    onClick={() => setIsSlideshowPlaying((playing) => !playing)}
+                    className="absolute right-4 top-4 inline-flex min-h-11 items-center gap-2 rounded-md border border-white/20 bg-black/70 px-4 text-sm font-bold text-white transition hover:border-[#d6ad3f] hover:text-[#d6ad3f]"
+                  >
+                    <i className={isSlideshowPlaying ? 'ri-pause-line' : 'ri-play-line'} aria-hidden="true" />
+                    {isSlideshowPlaying ? 'Pause slideshow' : 'Play slideshow'}
+                  </button>
+                )}
                 <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-8">
                   <p className="text-[0.68rem] font-bold uppercase tracking-[0.22em] text-[#d6ad3f]">{activeGalleryStory.location}</p>
                   <h3 className="mt-3 max-w-2xl text-3xl font-black leading-tight text-white md:text-4xl">{activeGalleryStory.title}</h3>
@@ -573,7 +638,11 @@ export default function Home() {
                 <button
                   key={story.title}
                   type="button"
-                  onClick={() => setActiveStory(index)}
+                  onClick={() => {
+                    setActiveStory(index);
+                    setIsSlideshowPlaying(false);
+                  }}
+                  aria-pressed={activeStory === index}
                   className={`group grid grid-cols-[72px_1fr] gap-3 rounded-md border p-3 text-left transition sm:grid-cols-[88px_1fr] sm:gap-4 ${
                     activeStory === index
                       ? 'border-[#d6ad3f]/70 bg-[#d6ad3f]/10'
@@ -600,7 +669,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="about" className="section-shell bg-[#050505]">
+      <section id="about" tabIndex={-1} className="section-shell bg-[#050505] focus:outline-none">
         <div className={`${containerClass} grid gap-12 lg:grid-cols-[0.92fr_1.08fr] lg:items-center`}>
           <div className="relative min-h-[520px] overflow-hidden rounded-lg border border-white/12 bg-white/[0.03]">
             <Image
@@ -660,7 +729,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="contact" className="section-shell bg-[#050505]">
+      <section id="contact" tabIndex={-1} className="section-shell bg-[#050505] focus:outline-none">
         <div className={`${containerClass} grid gap-8 lg:grid-cols-[0.9fr_1.1fr]`}>
           <div className="premium-card p-6 sm:p-8">
             <p className="eyebrow">Book your valet</p>
@@ -785,7 +854,9 @@ export default function Home() {
         </div>
       </section>
 
-      <footer className="border-t border-white/10 bg-black py-10">
+      </main>
+
+      <footer inert={isMobileMenuOpen} className="border-t border-white/10 bg-black py-10">
         <div className={`${containerClass} flex flex-col gap-8 md:flex-row md:items-center md:justify-between`}>
           <div className="max-w-xl">
             <Link href="/" className="inline-flex items-center gap-3">
@@ -818,6 +889,6 @@ export default function Home() {
           <p>&copy; 2026 LMV Liverpool Mobile Valeting. Built by Digital Marvels.</p>
         </div>
       </footer>
-    </main>
+    </div>
   );
 }
