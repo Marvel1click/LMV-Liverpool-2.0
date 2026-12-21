@@ -1,9 +1,13 @@
+import Link from 'next/link';
+
 export default function NotFound() {
-    return (
-      <div className="flex flex-col items-center justify-center h-screen text-center px-4">
-        <h1 className="text-5xl md:text-5xl font-semibold text-gray-100">404</h1>
-        <h1 className="text-2xl md:text-3xl font-semibold mt-6">oops...</h1>
-        <p className="mt-4 text-xl md:text-2xl text-gray-500">page not found</p>
-      </div>
-    );
-  }
+  return (
+    <main className="flex min-h-screen flex-col items-center justify-center px-4 text-center">
+      <p className="text-5xl font-semibold text-gray-100">404</p>
+      <h1 className="mt-6 text-2xl font-semibold md:text-3xl">Page not found</h1>
+      <Link href="/" className="btn-primary mt-8 min-h-11 px-6">
+        Go to the home page
+      </Link>
+    </main>
+  );
+}

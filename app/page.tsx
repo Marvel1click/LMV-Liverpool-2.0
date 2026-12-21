@@ -16,6 +16,7 @@ import Gallery4 from '../public/images/gallery4.webp';
 import Gallery5 from '../public/images/gallery5.webp';
 import Gallery6 from '../public/images/gallery6.webp';
 import { buildMailtoHref, buildSmsHref, CONTACT, type CallbackRequest } from '../lib/callback';
+import { INSTAGRAM_URL } from '../lib/site';
 
 type ServicePackage = {
   title: string;
@@ -34,8 +35,6 @@ type GalleryStory = {
   image: StaticImageData;
   alt: string;
 };
-
-const INSTAGRAM_URL = 'https://www.instagram.com/liverpoolmobilevaleting';
 
 const containerClass = 'mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8 xl:px-10';
 
@@ -885,8 +884,11 @@ export default function Home() {
             </Link>
           </div>
         </div>
-        <div className={`${containerClass} mt-8 border-t border-white/10 pt-6 text-sm text-white/38`}>
-          <p>&copy; 2026 LMV Liverpool Mobile Valeting. Built by Digital Marvels.</p>
+        <div className={`${containerClass} mt-8 border-t border-white/10 pt-6 text-sm text-white/55`}>
+          <p>&copy; 2026 LMV Liverpool Mobile Valeting.</p>
+          <a href="https://www.digitalmarvels.tech" className="mt-2 inline-block py-1 underline underline-offset-4 transition-colors hover:text-white">
+            Built by Digital Marvels
+          </a>
         </div>
       </footer>
     </div>
