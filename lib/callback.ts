@@ -24,14 +24,12 @@ const MAX_MESSAGE_LENGTH = 1000;
 
 /** Collapses a single-line field: control characters and line breaks become spaces. */
 function oneLine(value: string | undefined): string {
-  // eslint-disable-next-line no-control-regex
   return (value ?? '').replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/ {2,}/g, ' ').trim();
 }
 
 function multiLine(value: string | undefined): string {
   return (value ?? '')
     .replace(/\r\n?/g, '\n')
-    // eslint-disable-next-line no-control-regex
     .replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, '')
     .trim()
     .slice(0, MAX_MESSAGE_LENGTH)
