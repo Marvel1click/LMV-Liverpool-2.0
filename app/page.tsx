@@ -6,15 +6,15 @@ import { useRef, useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 
-import Logo from '../public/images/file.png';
-import Heroimg from '../public/images/homepage image.jpg';
-import Aboutusimg from '../public/images/aboutus.jpg';
-import Gallery1 from '../public/images/gallery1.jpg';
-import Gallery2 from '../public/images/gallery2.jpg';
-import Gallery3 from '../public/images/gallery3.jpg';
-import Gallery4 from '../public/images/gallery4.jpg';
-import Gallery5 from '../public/images/gallery5.jpg';
-import Gallery6 from '../public/images/gallery6.jpg';
+import Logo from '../public/images/logo.webp';
+import Heroimg from '../public/images/hero.webp';
+import Aboutusimg from '../public/images/aboutus.webp';
+import Gallery1 from '../public/images/gallery1.webp';
+import Gallery2 from '../public/images/gallery2.webp';
+import Gallery3 from '../public/images/gallery3.webp';
+import Gallery4 from '../public/images/gallery4.webp';
+import Gallery5 from '../public/images/gallery5.webp';
+import Gallery6 from '../public/images/gallery6.webp';
 import { buildMailtoHref, buildSmsHref, CONTACT, type CallbackRequest } from '../lib/callback';
 
 type ServicePackage = {
@@ -122,42 +122,42 @@ const galleryStories: GalleryStory[] = [
     location: 'Liverpool City Centre',
     result: 'Exterior wash and finish care brought depth back to a high-gloss black vehicle.',
     image: Gallery1,
-    alt: 'Black vehicle after exterior valeting',
+    alt: 'Front of a black Bentley with a glossy finish and an LMV number plate',
   },
   {
     title: 'Paint correction for a sharper finish',
     location: 'Southport',
     result: 'Machine polishing improved clarity and prepared the paintwork for longer-lasting protection.',
     image: Gallery2,
-    alt: 'Paint correction result on vehicle bodywork',
+    alt: 'Blue SEAT hatchback with glossy paintwork on a block-paved drive',
   },
   {
     title: 'Interior reset for daily use',
     location: 'Woolton',
     result: 'Cabin touchpoints, carpets, and trim were deep cleaned for a cleaner, more comfortable drive.',
     image: Gallery3,
-    alt: 'Interior detailing transformation',
+    alt: 'Clean front cabin, dashboard and centre console of a car',
   },
   {
     title: 'Full valet before a sale',
     location: 'Aigburth',
     result: 'A complete inside-and-out service prepared the vehicle for photography and handover.',
     image: Gallery4,
-    alt: 'Premium car cleaning result',
+    alt: 'Clean quilted leather front seats and floor mat',
   },
   {
     title: 'Convenient mobile appointment',
     location: 'Merseyside',
     result: 'The customer stayed on schedule while LMV completed the valet at their location.',
     image: Gallery5,
-    alt: 'Mobile valeting service in progress',
+    alt: 'Clean rear seats and roof lining inside a car',
   },
   {
     title: 'Regular care for a working vehicle',
     location: 'Liverpool suburbs',
     result: 'A practical maintenance visit kept the vehicle presentable for client-facing work.',
     image: Gallery6,
-    alt: 'Clean vehicle after mobile valeting service',
+    alt: 'White car covered in wash foam in a car park',
   },
 ];
 
@@ -297,7 +297,7 @@ export default function Home() {
         <div className={containerClass}>
           <div className="relative z-[70] flex items-center justify-between gap-5">
             <Link href="/" className="group flex min-w-0 items-center gap-3" aria-label="LMV Liverpool home">
-              <Image src={Logo} alt="LMV Liverpool Mobile Valeting logo" width={74} height={46} className="h-11 w-auto" priority />
+              <Image src={Logo} alt="LMV Liverpool Mobile Valeting logo" width={118} height={44} className="h-11 w-auto" />
               <span className="hidden min-w-0 text-[0.68rem] font-semibold uppercase leading-5 tracking-[0.28em] text-white/75 sm:block">
                 Liverpool <span className="text-[#d6ad3f]">Mobile</span> Valeting
               </span>
@@ -789,7 +789,7 @@ export default function Home() {
         <div className={`${containerClass} flex flex-col gap-8 md:flex-row md:items-center md:justify-between`}>
           <div className="max-w-xl">
             <Link href="/" className="inline-flex items-center gap-3">
-              <Image src={Logo} alt="LMV Liverpool Mobile Valeting logo" width={76} height={48} className="h-11 w-auto" />
+              <Image src={Logo} alt="LMV Liverpool Mobile Valeting logo" width={118} height={44} className="h-11 w-auto" />
               <span className="text-xs font-semibold uppercase tracking-[0.24em] text-white/68">
                 Liverpool <span className="text-[#d6ad3f]">Mobile</span> Valeting
               </span>
